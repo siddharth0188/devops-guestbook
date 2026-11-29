@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevOps Guestbook</title>
+<style>
+body{font-family:Arial;background:#eef2ff;margin:0;padding:40px}
+main{max-width:650px;margin:auto;background:white;padding:30px;border-radius:14px}
+h1{color:#3730a3}input,textarea,button{width:100%;padding:12px;margin:8px 0;box-sizing:border-box}
+button{background:#4338ca;color:white;border:0;border-radius:6px;cursor:pointer}
+.entry{padding:12px;background:#f3f4f6;margin:10px 0;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>DevOps Guestbook</h1>
+<p>Leave a message for everyone!</p>
+<form id="form">
+<input id="name" placeholder="Your name" required>
+<textarea id="message" placeholder="Your message" required></textarea>
+<button>Submit Message</button>
+</form>
+<h2>Messages</h2>
+<div id="entries">Loading...</div>
+</main>
+<script>
+const API = "/api";
+async function load(){
+  try {
+    const r = await fetch(API + "/entries");
+    if (!r.ok) throw new Error("API unavailable");
+    const data = await r.json();
+    document.getElementById("entries").innerHTML = data.map(e =>
+      `<div class="entry"><b>${escapeHTML(e.name)}</b><p>${escapeHTML(e.message)}</p></div>`
+    ).join("") || "No messages yet.";
+  } catch { document.getElementById("entries").textContent = "Could not load messages."; }
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+document.getElementById("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=document.getElementById("name").value;
+  const message=document.getElementById("message").value;
+  const r=await fetch(API+"/entries",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,message})});
+  if(r.ok){e.target.reset();load();}else alert("Could not submit message");
+});
+load();
+</script>
+</body>
+</html>
